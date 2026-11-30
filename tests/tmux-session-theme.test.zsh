@@ -51,6 +51,13 @@ render() { : > "$THEME_CALLS"; "$REPO/bin/$1.sh" "${@:2}"; }
 out=$(render tmux-session-color example)
 contains identity "$out" '#[fg=#112233,bold] example '
 [[ $(grep -c display-message "$THEME_CALLS") == 1 ]]
+# A long name is cut so the right side fits; the full name still targets the session.
+long='timewalk/agent-orchestrator-subagent-gameplay-experiments'
+"$REAL_TMUX" -S "$THEME_SOCKET" new-session -d -s "$long" -x 80 -y 24
+tmux set-option -t "$long" @proj_theme_accent '#998877'
+out=$(render tmux-session-color "$long")
+contains long-name "$out" '#[fg=#998877,bold] timewalk/agent-orchestrator-subagen… '
+[[ "$out" != *experiments* ]] || { print -u2 "FAIL long-name uncut: $out"; exit 1; }
 export DIRTY=0
 contains clean "$(render tmux-git-status "$WORK" example)" '#[fg=#334455] feature'
 export DIRTY=1
@@ -78,6 +85,13 @@ contains context "$out" 'bg=#556677,bold] ⌬ 88% '
 tmux source-file "$REPO/.tmux.conf"
 tmux set-option @claude_task 'writing docs'
 contains native-task "$(tmux display-message -p -t example '#{E:status-left}')" 'writing docs'
+# A label that repeats the session's topic is hidden; a different one shows.
+"$REAL_TMUX" -S "$THEME_SOCKET" new-session -d -s repo/topic -x 80 -y 24
+tmux set-option -t repo/topic @claude_task topic
+out=$(tmux display-message -p -t repo/topic '#{E:status-left}')
+[[ "$out" != *'topic '* ]] || { print -u2 "FAIL repeated-task shown: $out"; exit 1; }
+tmux set-option -t repo/topic @claude_task other
+contains differing-task "$(tmux display-message -p -t repo/topic '#{E:status-left}')" 'other '
 # Supply the completed setting-job result; status fields must not need a job.
 tmux set-option -g @proj_theme_enabled_format 1
 left() { tmux display-message -p -t example '#{E:status-left}'; }
@@ -104,6 +118,7 @@ export THEME_ENABLED=false
 tmux set-option -g @proj_theme_enabled_format 0
 [[ $(render tmux-session-color --enabled example) == 0 ]]
 contains normal "$(render tmux-session-color example)" '#[fg=#f9e2af,bold] example '
+contains normal-long "$(render tmux-session-color "$long")" ' timewalk/agent-orchestrator-subagen… '
 contains normal-context "$(render tmux-claude-context "$pane")" 'bg=#f38ba8,bold] ⌬ 88% '
 contains normal-task "$(left)" '#[fg=#b4befe]changed task '
 contains normal-alias "$(left)" '#[fg=#6c7086]@other-alias'
