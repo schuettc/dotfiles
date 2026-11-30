@@ -39,7 +39,11 @@ if ! $themed; then
 else
   color='#{?@proj_theme_accent,#{@proj_theme_accent},default}'
 fi
-format="#[fg=${color},bold] ${name} #[default]"
+# Long names are cut so a narrow terminal keeps the right side of the bar;
+# the full name still picks the colour and targets the session.
+shown="$name"
+(( ${#name} > 35 )) && shown="${name:0:35}…"
+format="#[fg=${color},bold] ${shown} #[default]"
 if $themed; then
   tmux display-message -p -t "$name" "$format" 2>/dev/null
 else
