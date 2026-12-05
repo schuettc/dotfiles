@@ -365,7 +365,11 @@ needs = ["pi", "muster"]
 
   [[packages.pi-channels.json-merge]]
   file = "~/.pi/agent/channels.json"
-  merge = { channelServers = { "muster-channel" = { command = "muster", args = ["channel"] } } }
+  # shared = true: channels.tools (0.5.1+) runs `muster channel --shared` and
+  # connects every pi session to one muster channel per person (muster 0.47.0+)
+  # instead of starting one per session and subagent. Switching back is deleting
+  # "shared": true from the entry in channels.json by hand: kempt never removes a key.
+  merge = { channelServers = { "muster-channel" = { command = "muster", args = ["channel"], shared = true } } }
 
   # pi-mcp-adapter reads ~/.config/mcp/mcp.json (the all-projects target) and
   # exposes muster's get_inbox/get_thread/reply/... through its lazy mcp()
