@@ -479,6 +479,29 @@ notes = ["download whisper.cpp's ggml-small.en.bin model to ~/.cache/whisper-cpp
   command-exists = "ffprobe"
 
 # ---------------------------------------------------------------------------
+# timewalk-table — OPTIONAL build tools timewalk-table's README asks for:
+# OpenJDK 17 (the version its CI and deploy build on) and Maven for the Java
+# game server and `just forge`, and shellcheck, which `just verify` runs
+# first. Lefthook stays Mac-only in terminal. Not in a profile: adopt it on a
+# machine that builds timewalk with `kempt adopt timewalk-table`.
+# ---------------------------------------------------------------------------
+[packages.timewalk-table]
+description = "Optional OpenJDK 17, Maven and shellcheck for building and checking timewalk-table"
+
+  [[packages.timewalk-table.install]]
+  brew.formulas = ["openjdk@17", "maven", "shellcheck"]
+  apt = ["openjdk-17-jdk-headless", "maven", "shellcheck"]
+
+  [[packages.timewalk-table.verify]]
+  command-exists = "java"
+
+  [[packages.timewalk-table.verify]]
+  command-exists = "mvn"
+
+  [[packages.timewalk-table.verify]]
+  command-exists = "shellcheck"
+
+# ---------------------------------------------------------------------------
 # workspace-linux — what a Linux workspace adds to the packages above: claude
 # from npm (a cask on a Mac), Ubuntu's bat and fd under the names the
 # zsh config and FZF_DEFAULT_COMMAND use, and checks for what billet's first
@@ -526,7 +549,8 @@ only = { os = "linux" }
   command-exists = "claude"
 
 # ---------------------------------------------------------------------------
-# Profiles. session-themes, pi-llama and etr-capture are adopt-only.
+# Profiles. session-themes, pi-llama, etr-capture and timewalk-table are
+# adopt-only.
 # ---------------------------------------------------------------------------
 [profiles.developer]
 description = "Everything this layer adds on a Mac: shell, terminal, editors' styles, agents"
