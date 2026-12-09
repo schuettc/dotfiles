@@ -34,7 +34,8 @@ VERSION tools: `gh workflow run release.yml -R subaud-tools/<tool> --ref <releas
 3. `gh release view <tag>`: not a prerelease, assets present.
 4. `curl -fsS https://<site>/dl/<tool>/latest` equals the new version.
 5. `kempt update` (it rolls every family `download` tool to `latest`; the per-tool `<tool> update` is not the machine path). Check `<tool> version`.
-6. muster only: the running daemon keeps the old binary until restarted. Restart it when the release changes daemon behaviour; see muster's `CHANGELOG.md` and muster#162 (`pgrep -fl 'muster serve'` shows which process actually owns it).
+6. On a billet workspace, `billet update-tools`: billet's shared diazo and muster follow a release only then or at boot. Check `/srv/billet/bin/<tool> --version` is the new version and its serve restarted after the run.
+7. muster only: the running daemon keeps the old binary until restarted. Restart it when the release changes daemon behaviour; see muster's `CHANGELOG.md` and muster#162 (`pgrep -fl 'muster serve'` shows which process actually owns it).
 
 `tools-ops/templates/family/check.sh` checks 3–4 and the signature for every tool at once.
 
