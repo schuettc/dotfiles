@@ -440,6 +440,22 @@ needs = ["core"]
   from = "config/pi/skills/tools-family-onboarding"
 
 # ---------------------------------------------------------------------------
+# diazo-kinds — the user's own kinds of work in diazo, beside the four the
+# starter's diazo package installs. Each is a release with no program from
+# diazo's site: kempt places its definition and skill file in
+# ~/.local/share/diazo/packages/<kind>/. Needs the starter's diazo.
+# ---------------------------------------------------------------------------
+[packages.diazo-kinds]
+description = "Your own diazo kinds of work: analysis"
+needs = ["diazo"]
+
+  [[packages.diazo-kinds.download]]
+  site = "diazo.tools"
+  product = "analysis"
+  tool = "analysis"
+  setup = true
+
+# ---------------------------------------------------------------------------
 # pi-llama — OPTIONAL local llama.cpp inference rig for pi (our own setup).
 # Needs the starter's pi.
 # Not in the developer profile: it needs GGUF model weights this manifest does
@@ -590,12 +606,12 @@ only = { os = "linux" }
 # ---------------------------------------------------------------------------
 [profiles.developer]
 description = "Everything this layer adds on a Mac: shell, terminal, editors' styles, agents"
-packages = ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers", "cast"]
+packages = ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers", "cast", "diazo-kinds"]
 
 # A billet workspace (Ubuntu 24.04 arm64): developer without the Mac apps.
 [profiles.workspace]
 description = "A remote workspace: shell, tmux, agents; no desktop apps"
-packages = ["core", "terminal", "claude", "family-skills", "pi-personal", "pi-channels", "workspace-linux"]
+packages = ["core", "terminal", "claude", "family-skills", "pi-personal", "pi-channels", "workspace-linux", "diazo-kinds"]
 
 [profiles.minimal]
 description = "Just the core command-line tools"
