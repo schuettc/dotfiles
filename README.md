@@ -12,7 +12,8 @@ This repo is a **user layer** on the
 yazi, every subaud suite tool with its release setup, the shared rules and
 process skills, and the adoptable `pi` and `neovim` packages. This layer adds
 only what is its own (see [`kempt.toml`](kempt.toml)); what the starter
-carries is changed there, never copied here.
+carries is changed there, never copied here. Its `[workspaces]` table, in
+[`kempt.toml`](kempt.toml), names the layers each workspace uses (timewalk's and LM's).
 
 **1. Set up the machine from the starter, then add this layer:**
 ```bash
@@ -54,8 +55,8 @@ Every kempt run is idempotent and shows its plan first. `developer` selects
 `core`, `terminal`, `markedit`, `claude`, `swiftbar`,
 `family-skills` (the .tools family build, release and onboarding skills),
 `pi-personal` (pi extensions and settings on top of the starter's pi: yolo
-mode, pi-hail, pi-casebook, the default model) and `pi-channels` (muster in
-pi); `minimal` selects `core`. Four packages are opt-in only:
+mode, pi-hail, pi-casebook, the default model), `pi-channels` (muster in
+pi), `mcp-servers` (playwright) and `cast` (your default agent); `minimal` selects `core`. Four packages are opt-in only:
 `session-themes`, the local llama.cpp inference rig `pi-llama` (it needs
 GGUF weights this repo doesn't ship), `etr-capture` (yt-dlp, whisper.cpp
 and ffmpeg for bettor-help's ETR capture, on the machine that runs it), and

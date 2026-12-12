@@ -26,7 +26,7 @@ STARTER = tomllib.loads(pathlib.Path(STARTER_TOML).expanduser().read_text()) if 
 
 # Starter packages this layer's packages need by their unqualified name.
 FROM_STARTER = {"pi", "muster"}
-# The family-internal skills, each linked as its own folder for pi.
+# The family-internal skills, each a skill entry for pi and Claude Code.
 FAMILY_SKILLS = ["building-a-tools-family-tool", "releasing-a-tools-family-tool", "tools-family-onboarding"]
 PI_PERMISSIONS = "~/.pi/agent/extensions/pi-permission-system/config.json"
 
@@ -131,6 +131,7 @@ class LayerContract(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)))
         self.assertEqual([m.get("arrays") for m in settings], ["replace"])
         self.assertEqual(settings[0]["merge"]["skills"], [])
+        self.assertEqual(settings[0]["merge"]["enabledModels"], ["claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5"])
         for name, other in packages(LAYER).items():
             if name != "pi-personal":
                 self.assertFalse([i for i in other.get("install", []) if "pi" in i], name)
@@ -145,10 +146,16 @@ class LayerContract(unittest.TestCase):
 
     def test_family_skills_link_each_folder(self):
         pkg = packages(LAYER)["family-skills"]
-        links = [(s["from"], s["to"]) for s in pkg["symlink"]]
-        self.assertEqual(links, [(f"config/pi/skills/{n}", f"~/.pi/agent/skills/{n}") for n in FAMILY_SKILLS])
+        self.assertEqual([s["from"] for s in pkg["skill"]], [f"config/pi/skills/{n}" for n in FAMILY_SKILLS])
+        self.assertNotIn("symlink", pkg)
         tracked = subprocess.run(["git", "ls-files", "config/pi/skills"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
         self.assertEqual(sorted({p.split("/")[3] for p in tracked}), FAMILY_SKILLS)
+
+    def test_workspaces(self):
+        self.assertEqual(LAYER["workspaces"], {"timewalk": ["timewalk-workspace"], "luminarymeridian": ["lm"]})
+
+    def test_playwright_is_an_entry(self):
+        self.assertEqual(packages(LAYER)["mcp-servers"]["mcp-server"], [{"name": "playwright", "url": "http://localhost:8931/mcp"}])
 
     def test_claude_installs_its_cli(self):
         pkg = packages(LAYER)["claude"]
@@ -188,7 +195,7 @@ class LayerContract(unittest.TestCase):
 
     def test_profiles(self):
         profiles = LAYER["profiles"]
-        self.assertEqual(profiles["developer"]["packages"], ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels"])
+        self.assertEqual(profiles["developer"]["packages"], ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers", "cast"])
         self.assertEqual(profiles["workspace"]["packages"], ["core", "terminal", "claude", "family-skills", "pi-personal", "pi-channels", "workspace-linux"])
         self.assertEqual(profiles["minimal"]["packages"], ["core"])
         for profile in profiles.values():
