@@ -56,7 +56,7 @@ Every kempt run is idempotent and shows its plan first. `developer` selects
 `family-skills` (the .tools family build, release and onboarding skills),
 `pi-personal` (pi extensions and settings on top of the starter's pi: yolo
 mode, pi-hail, pi-casebook, the default model), `pi-channels` (muster in
-pi) and `mcp-servers` (playwright); `minimal` selects `core`. Four packages are opt-in only:
+pi), `mcp-servers` (playwright) and `cast` (your default agent); `minimal` selects `core`. Four packages are opt-in only:
 `session-themes`, the local llama.cpp inference rig `pi-llama` (it needs
 GGUF weights this repo doesn't ship), `etr-capture` (yt-dlp, whisper.cpp
 and ffmpeg for bettor-help's ETR capture, on the machine that runs it), and

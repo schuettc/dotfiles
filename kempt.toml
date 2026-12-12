@@ -180,12 +180,13 @@ needs = ["core"]
 description = "Optional persistent terminal session themes"
 needs = ["terminal"]
 
-  # A Mac's only: a workspace links config/cast/config.workspace.toml to the
-  # same path, from workspace-linux.
-  [[packages.session-themes.symlink]]
-  from = "config/cast/config.toml"
-  to = "~/.config/cast/config.toml"
-  backup = true
+  # A Mac's only: these keys are merged into cast's config, so the file stays
+  # the machine's own (other layers merge their keys into it too). A workspace
+  # links config/cast/config.workspace.toml to the same path, from
+  # workspace-linux.
+  [[packages.session-themes.toml-merge]]
+  file = "~/.config/cast/config.toml"
+  merge = { session_themes = true, open_in = "terminal", sidebar = false, model_providers = { pi = ["claude-bridge"] } }
   only = { os = "darwin" }
 
 # ---------------------------------------------------------------------------
@@ -262,6 +263,11 @@ needs = ["core"]
   file = "~/.claude/settings.json"
   merge = { hooks = { SessionStart = [ { hooks = [ { type = "command", command = "~/.local/bin/harness-session-stamp" } ] } ] } }
 
+  # Your Claude Code model.
+  [[packages.claude.json-merge]]
+  file = "~/.claude/settings.json"
+  merge = { model = "claude-opus-5-5" }
+
   [[packages.claude.verify]]
   symlink-target = { link = "~/.config/claude", target = "config/claude" }
 
@@ -334,10 +340,12 @@ needs = ["pi"]
     "npm:pi-casebook",
   ]
 
+  # defaultModel and enabledModels: your pi model and short list. The short
+  # list is the models pi starts with and cycles through.
   [[packages.pi-personal.json-merge]]
   file = "~/.pi/agent/settings.json"
   arrays = "replace"
-  merge = { defaultModel = "claude-opus-5-5", packages = [ "npm:pi-provider-guard@0.1.0", "npm:pi-typesafe-ai@0.2.0", "npm:pi-hail@0.8.0", "npm:pi-casebook" ], skills = [] }
+  merge = { defaultModel = "claude-opus-5-5", enabledModels = [ "claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5" ], packages = [ "npm:pi-provider-guard@0.1.0", "npm:pi-typesafe-ai@0.2.0", "npm:pi-hail@0.8.0", "npm:pi-casebook" ], skills = [] }
 
   # The permission policy on top of the starter's: yolo mode on (tool calls run
   # without asking; the starter's denies still hold), pi-hail as the prompt
@@ -398,6 +406,19 @@ needs = ["core"]
   [[packages.mcp-servers.mcp-server]]
   name = "playwright"
   url = "http://localhost:8931/mcp"
+
+# ---------------------------------------------------------------------------
+# cast — your default agent, merged into cast's config. A billet workspace
+# takes it from billet until PLAN6.
+# ---------------------------------------------------------------------------
+[packages.cast]
+description = "Your default agent: cast opens pi"
+needs = ["core"]
+
+  [[packages.cast.toml-merge]]
+  file = "~/.config/cast/config.toml"
+  merge = { default_agent = "pi" }
+  only = { os = "darwin" }
 
 # ---------------------------------------------------------------------------
 # family-skills — the skills for building and releasing .tools family tools,
@@ -569,7 +590,7 @@ only = { os = "linux" }
 # ---------------------------------------------------------------------------
 [profiles.developer]
 description = "Everything this layer adds on a Mac: shell, terminal, editors' styles, agents"
-packages = ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers"]
+packages = ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers", "cast"]
 
 # A billet workspace (Ubuntu 24.04 arm64): developer without the Mac apps.
 [profiles.workspace]

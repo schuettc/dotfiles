@@ -131,6 +131,7 @@ class LayerContract(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)))
         self.assertEqual([m.get("arrays") for m in settings], ["replace"])
         self.assertEqual(settings[0]["merge"]["skills"], [])
+        self.assertEqual(settings[0]["merge"]["enabledModels"], ["claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5"])
         for name, other in packages(LAYER).items():
             if name != "pi-personal":
                 self.assertFalse([i for i in other.get("install", []) if "pi" in i], name)
@@ -194,7 +195,7 @@ class LayerContract(unittest.TestCase):
 
     def test_profiles(self):
         profiles = LAYER["profiles"]
-        self.assertEqual(profiles["developer"]["packages"], ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers"])
+        self.assertEqual(profiles["developer"]["packages"], ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers", "cast"])
         self.assertEqual(profiles["workspace"]["packages"], ["core", "terminal", "claude", "family-skills", "pi-personal", "pi-channels", "workspace-linux"])
         self.assertEqual(profiles["minimal"]["packages"], ["core"])
         for profile in profiles.values():
