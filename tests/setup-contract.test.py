@@ -203,6 +203,12 @@ class LayerContract(unittest.TestCase):
                 self.assertIn(name, packages(LAYER))
                 self.assertNotIn(name, ("pi-llama", "session-themes"))
 
+    def test_workspace_cast_opens_pi(self):
+        # billet no longer writes cast's billet.toml on a workspace: the
+        # workspace's cast config (workspace-linux links it) names the agent.
+        config = tomllib.loads((REPO / "config" / "cast" / "config.workspace.toml").read_text())
+        self.assertEqual(config.get("default_agent"), "pi")
+
     @unittest.skipUnless(STARTER, "STARTER_TOML not set")
     def test_nothing_the_starter_declares(self):
         self.assertEqual(exclusive(LAYER) & exclusive(STARTER), set())

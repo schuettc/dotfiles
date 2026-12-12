@@ -1,4 +1,6 @@
 # cast on a billet workspace: config.toml without the sidebar. A session there
-# is the agent's pane alone, no scratch, yazi or shell beside it.
+# is the agent's pane alone, no scratch, yazi or shell beside it. New sessions
+# open pi: billet no longer writes cast's billet.toml, so this layer says it.
+default_agent = "pi"
 session_themes = true
 sidebar = false
