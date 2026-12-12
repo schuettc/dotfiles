@@ -30,6 +30,13 @@ spec = 2
 layer = "user"
 on = "https://github.com/subaud-tools/starter"
 
+# Which workspaces use a layer: a layer named in no list is in every workspace.
+# Names are billet's and cast's (join.json first). timewalk-workspace is that
+# workspace's own .kempt project layer.
+[workspaces]
+timewalk = ["timewalk-workspace"]
+luminarymeridian = ["lm"]
+
 # ---------------------------------------------------------------------------
 # core — shell foundation: brew CLI tools, zsh, starship, atuin
 # ---------------------------------------------------------------------------
@@ -380,28 +387,36 @@ needs = ["pi", "muster"]
   merge = { mcpServers = { muster = { command = "muster", args = ["mcp"] } } }
 
 # ---------------------------------------------------------------------------
-# family-skills — the skills for building and releasing .tools family tools,
-# for pi. Each is linked as its own folder, since the starter and the tool
-# releases write their own skills beside them; an edit here is live at once.
+# mcp-servers — MCP servers for every workspace, as kempt entries: kempt writes
+# each where pi (~/.config/mcp/mcp.json) and Claude Code (~/.claude.json) read
+# it. Not in the workspace profile: a billet workspace has no local Chrome.
 # ---------------------------------------------------------------------------
-[packages.family-skills]
-description = "The .tools family build, release and onboarding skills, for pi"
+[packages.mcp-servers]
+description = "MCP servers for every workspace: playwright, the driving-chrome skill's browser"
 needs = ["core"]
 
-  [[packages.family-skills.symlink]]
+  [[packages.mcp-servers.mcp-server]]
+  name = "playwright"
+  url = "http://localhost:8931/mcp"
+
+# ---------------------------------------------------------------------------
+# family-skills — the skills for building and releasing .tools family tools,
+# for pi and Claude Code. Each is a skill entry: kempt links its folder into
+# ~/.pi/agent/skills and ~/.claude/skills, beside the starter's and the tool
+# releases' own skills; an edit here is live at once.
+# ---------------------------------------------------------------------------
+[packages.family-skills]
+description = "The .tools family build, release and onboarding skills, for pi and Claude Code"
+needs = ["core"]
+
+  [[packages.family-skills.skill]]
   from = "config/pi/skills/building-a-tools-family-tool"
-  to = "~/.pi/agent/skills/building-a-tools-family-tool"
-  backup = true
 
-  [[packages.family-skills.symlink]]
+  [[packages.family-skills.skill]]
   from = "config/pi/skills/releasing-a-tools-family-tool"
-  to = "~/.pi/agent/skills/releasing-a-tools-family-tool"
-  backup = true
 
-  [[packages.family-skills.symlink]]
+  [[packages.family-skills.skill]]
   from = "config/pi/skills/tools-family-onboarding"
-  to = "~/.pi/agent/skills/tools-family-onboarding"
-  backup = true
 
 # ---------------------------------------------------------------------------
 # pi-llama — OPTIONAL local llama.cpp inference rig for pi (our own setup).
@@ -554,7 +569,7 @@ only = { os = "linux" }
 # ---------------------------------------------------------------------------
 [profiles.developer]
 description = "Everything this layer adds on a Mac: shell, terminal, editors' styles, agents"
-packages = ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels"]
+packages = ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers"]
 
 # A billet workspace (Ubuntu 24.04 arm64): developer without the Mac apps.
 [profiles.workspace]
