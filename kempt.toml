@@ -37,6 +37,13 @@ on = "https://github.com/subaud-tools/starter"
 timewalk = ["timewalk-workspace"]
 luminarymeridian = ["lm"]
 
+# The other layers this one brings: kempt adds each one a machine lacks (by
+# its GitHub repo, over https), keeps one already there as it is, and
+# removes one taken off this list. billet gets them through this table.
+[layers]
+personal = "schuettc/dotfiles-private"
+lm = "luminary-meridian/dotfiles"
+
 # ---------------------------------------------------------------------------
 # core — shell foundation: brew CLI tools, zsh, starship, atuin
 # ---------------------------------------------------------------------------
