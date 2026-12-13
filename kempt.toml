@@ -403,12 +403,11 @@ needs = ["pi", "muster"]
   merge = { mcpServers = { muster = { command = "muster", args = ["mcp"] } } }
 
 # ---------------------------------------------------------------------------
-# mcp-servers — MCP servers for every workspace, as kempt entries: kempt writes
-# each where pi (~/.config/mcp/mcp.json) and Claude Code (~/.claude.json) read
-# it. Not in the workspace profile: a billet workspace has no local Chrome.
+# mcp-servers — the Mac connects to local Chrome. A billet workspace uses
+# its own headless Chromium through playwright-billet in workspace-linux.
 # ---------------------------------------------------------------------------
 [packages.mcp-servers]
-description = "MCP servers for every workspace: playwright, the driving-chrome skill's browser"
+description = "Mac MCP servers: playwright, the driving-chrome skill's browser"
 needs = ["core"]
 
   [[packages.mcp-servers.mcp-server]]
@@ -569,7 +568,7 @@ description = "Optional OpenJDK 17, Maven and shellcheck for building and checki
 # sidebar. Linux only; in the workspace profile alone.
 # ---------------------------------------------------------------------------
 [packages.workspace-linux]
-description = "Linux workspace additions: claude from npm, bat/fd names, first-boot checks"
+description = "Linux workspace additions: claude and Playwright from npm, bat/fd names, first-boot checks"
 needs = ["core", "claude"]
 only = { os = "linux" }
 
@@ -607,6 +606,25 @@ only = { os = "linux" }
 
   [[packages.workspace-linux.verify]]
   command-exists = "claude"
+
+  # Chromium runtime libraries and fonts for Ubuntu 24.04 arm64.
+  [[packages.workspace-linux.install]]
+  apt = ["libasound2t64", "libatk-bridge2.0-0t64", "libatk1.0-0t64", "libatspi2.0-0t64",
+         "libcairo2", "libcups2t64", "libdbus-1-3", "libdrm2", "libgbm1", "libglib2.0-0t64",
+         "libnspr4", "libnss3", "libpango-1.0-0", "libx11-6", "libxcb1", "libxcomposite1",
+         "libxdamage1", "libxext6", "libxfixes3", "libxkbcommon0", "libxrandr2", "fonts-liberation"]
+
+  # Match the server's playwright-core so npm downloads its Chromium during setup.
+  [[packages.workspace-linux.install]]
+  npm = ["@playwright/mcp@0.0.87", "@playwright/browser-chromium@1.66.0-alpha-2026-12-10"]
+
+  [[packages.workspace-linux.verify]]
+  command-exists = "playwright-mcp"
+
+  [[packages.workspace-linux.mcp-server]]
+  name = "playwright-billet"
+  command = "playwright-mcp"
+  args = ["--browser", "chromium", "--headless", "--isolated"]
 
 # ---------------------------------------------------------------------------
 # Profiles. session-themes, pi-llama, etr-capture and timewalk-table are
