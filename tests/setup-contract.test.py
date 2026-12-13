@@ -25,7 +25,7 @@ STARTER_TOML = os.environ.get("STARTER_TOML")
 STARTER = tomllib.loads(pathlib.Path(STARTER_TOML).expanduser().read_text()) if STARTER_TOML else None
 
 # Starter packages this layer's packages need by their unqualified name.
-FROM_STARTER = {"pi", "muster"}
+FROM_STARTER = {"pi", "muster", "diazo"}
 # The family-internal skills, each a skill entry for pi and Claude Code.
 FAMILY_SKILLS = ["building-a-tools-family-tool", "releasing-a-tools-family-tool", "tools-family-onboarding"]
 PI_PERMISSIONS = "~/.pi/agent/extensions/pi-permission-system/config.json"
@@ -84,19 +84,21 @@ class LayerContract(unittest.TestCase):
 
     def test_no_layer_package_shadows_a_starter_one_it_needs(self):
         # An unqualified need names the layer's own package first, so a layer
-        # package named pi or muster would take the place of the starter's.
+        # package named pi, muster or diazo would take the place of the starter's.
         for name in FROM_STARTER:
             self.assertNotIn(name, packages(LAYER))
 
     def test_needs_resolve(self):
         pkgs = packages(LAYER)
+        self.assertEqual(pkgs["diazo-kinds"]["needs"], ["diazo"])
         for name, pkg in pkgs.items():
             for need in pkg.get("needs", []):
                 self.assertTrue(need in pkgs or need in FROM_STARTER, f"{name} needs {need}")
 
     def test_suite_tools_come_from_the_starter(self):
         for name, pkg in packages(LAYER).items():
-            self.assertFalse(pkg.get("download"), f"{name}: downloads are the starter's")
+            expected = [{"site": "diazo.tools", "product": "analysis", "tool": "analysis", "setup": True}]
+            self.assertEqual(pkg.get("download", []), expected if name == "diazo-kinds" else [], name)
             self.assertNotIn("managed-file", pkg, name)
             for line in pkg.get("line-in-file", []):
                 self.assertNotIn(line["file"], ("~/.tmux.conf", "~/.zshrc"), f"{name}: {line['line']}")
@@ -131,7 +133,7 @@ class LayerContract(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)))
         self.assertEqual([m.get("arrays") for m in settings], ["replace"])
         self.assertEqual(settings[0]["merge"]["skills"], [])
-        self.assertEqual(settings[0]["merge"]["enabledModels"], ["claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5"])
+        self.assertEqual(settings[0]["merge"]["enabledModels"], ["claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5", "openai-codex/gpt-6.3-astra"])
         for name, other in packages(LAYER).items():
             if name != "pi-personal":
                 self.assertFalse([i for i in other.get("install", []) if "pi" in i], name)
@@ -155,7 +157,18 @@ class LayerContract(unittest.TestCase):
         self.assertEqual(LAYER["workspaces"], {"timewalk": ["timewalk-workspace"], "luminarymeridian": ["lm"]})
 
     def test_playwright_is_an_entry(self):
-        self.assertEqual(packages(LAYER)["mcp-servers"]["mcp-server"], [{"name": "playwright", "url": "http://localhost:8931/mcp"}])
+        pkgs = packages(LAYER)
+
+        def servers(profile):
+            names = needs_closure(LAYER["profiles"][profile]["packages"], pkgs)
+            return [entry for name in names for entry in pkgs.get(name, {}).get("mcp-server", [])]
+
+        self.assertEqual(servers("developer"), [{"name": "playwright", "url": "http://localhost:8931/mcp"}])
+        self.assertEqual(servers("minimal"), [])
+        self.assertEqual(servers("workspace"), [{
+            "name": "playwright-billet", "command": "playwright-mcp",
+            "args": ["--browser", "chromium", "--headless", "--isolated"],
+        }])
 
     def test_claude_installs_its_cli(self):
         pkg = packages(LAYER)["claude"]
@@ -178,8 +191,20 @@ class LayerContract(unittest.TestCase):
         block = text[text.index("\n[packages.workspace-linux]\n"):]
         block = block[: block.index("\n[", 1)]
         npm_at = block.index('npm = ["@anthropic-ai/claude-code"]')
-        for cli in ("claude",):
-            self.assertGreater(block.index(f'command-exists = "{cli}"'), npm_at, cli)
+        self.assertGreater(block.index('command-exists = "claude"'), npm_at)
+
+        deps = [
+            "libasound2t64", "libatk-bridge2.0-0t64", "libatk1.0-0t64", "libatspi2.0-0t64",
+            "libcairo2", "libcups2t64", "libdbus-1-3", "libdrm2", "libgbm1", "libglib2.0-0t64",
+            "libnspr4", "libnss3", "libpango-1.0-0", "libx11-6", "libxcb1", "libxcomposite1",
+            "libxdamage1", "libxext6", "libxfixes3", "libxkbcommon0", "libxrandr2", "fonts-liberation",
+        ]
+        pins = ["@playwright/mcp@0.0.87", "@playwright/browser-chromium@1.66.0-alpha-2026-12-10"]
+        self.assertIn({"apt": deps}, ws["install"])
+        self.assertIn({"npm": pins}, ws["install"])
+        self.assertLess(ws["install"].index({"apt": deps}), ws["install"].index({"npm": pins}))
+        self.assertIn({"command-exists": "playwright-mcp"}, ws["verify"])
+        self.assertGreater(block.index('command-exists = "playwright-mcp"'), block.index(pins[1]))
 
     def test_anonymous_layer_needs_no_identity(self):
         text = (REPO / "kempt.toml").read_text()
@@ -195,8 +220,8 @@ class LayerContract(unittest.TestCase):
 
     def test_profiles(self):
         profiles = LAYER["profiles"]
-        self.assertEqual(profiles["developer"]["packages"], ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers", "cast"])
-        self.assertEqual(profiles["workspace"]["packages"], ["core", "terminal", "claude", "family-skills", "pi-personal", "pi-channels", "workspace-linux"])
+        self.assertEqual(profiles["developer"]["packages"], ["core", "terminal", "markedit", "claude", "swiftbar", "family-skills", "pi-personal", "pi-channels", "mcp-servers", "cast", "diazo-kinds"])
+        self.assertEqual(profiles["workspace"]["packages"], ["core", "terminal", "claude", "family-skills", "pi-personal", "pi-channels", "workspace-linux", "diazo-kinds"])
         self.assertEqual(profiles["minimal"]["packages"], ["core"])
         for profile in profiles.values():
             for name in profile["packages"]:
