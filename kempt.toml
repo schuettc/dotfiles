@@ -353,7 +353,7 @@ needs = ["pi"]
   [[packages.pi-personal.json-merge]]
   file = "~/.pi/agent/settings.json"
   arrays = "replace"
-  merge = { defaultModel = "claude-opus-5-5", enabledModels = [ "claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5" ], packages = [ "npm:pi-provider-guard@0.1.0", "npm:pi-typesafe-ai@0.2.0", "npm:pi-hail@0.8.0", "npm:pi-casebook" ], skills = [] }
+  merge = { defaultModel = "claude-opus-5-5", enabledModels = [ "claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5", "openai-codex/gpt-6.3-astra" ], packages = [ "npm:pi-provider-guard@0.1.0", "npm:pi-typesafe-ai@0.2.0", "npm:pi-hail@0.8.0", "npm:pi-casebook" ], skills = [] }
 
   # The permission policy on top of the starter's: yolo mode on (tool calls run
   # without asking; the starter's denies still hold), pi-hail as the prompt
