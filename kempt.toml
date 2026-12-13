@@ -187,7 +187,7 @@ needs = ["terminal"]
   # session_themes was off in cast's settings.toml, which won; it is kept here now.
   [[packages.session-themes.toml-merge]]
   file = "~/.config/cast/config.toml"
-  merge = { session_themes = false, open_in = "terminal", sidebar = false }
+  merge = { session_themes = false, open_in = "terminal" }
   only = { os = "darwin" }
 
 # ---------------------------------------------------------------------------

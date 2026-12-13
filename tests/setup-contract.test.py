@@ -211,10 +211,10 @@ class LayerContract(unittest.TestCase):
 
     def test_session_themes_merge(self):
         # session_themes was off in cast's settings.toml, which won; this
-        # layer keeps it now, and only the keys cast still reads. sidebar stays
-        # false here until the sidebar package is the only switch (DCSN8).
+        # layer keeps it now, and only the keys cast still reads.
+        # The sidebar is the sidebar package's alone (DCSN8).
         merges = LAYER["packages"]["session-themes"]["toml-merge"]
-        self.assertEqual([m["merge"] for m in merges], [{"session_themes": False, "open_in": "terminal", "sidebar": False}])
+        self.assertEqual([m["merge"] for m in merges], [{"session_themes": False, "open_in": "terminal"}])
 
     @unittest.skipUnless(STARTER, "STARTER_TOML not set")
     def test_nothing_the_starter_declares(self):
