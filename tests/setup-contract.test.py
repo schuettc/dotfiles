@@ -209,6 +209,12 @@ class LayerContract(unittest.TestCase):
         config = tomllib.loads((REPO / "config" / "cast" / "config.workspace.toml").read_text())
         self.assertEqual(config.get("default_agent"), "pi")
 
+    def test_session_themes_merge(self):
+        # session_themes was off in cast's settings.toml, which won; this
+        # layer keeps it now, and only the keys cast still reads.
+        merges = LAYER["packages"]["session-themes"]["toml-merge"]
+        self.assertEqual([m["merge"] for m in merges], [{"session_themes": False, "open_in": "terminal"}])
+
     @unittest.skipUnless(STARTER, "STARTER_TOML not set")
     def test_nothing_the_starter_declares(self):
         self.assertEqual(exclusive(LAYER) & exclusive(STARTER), set())

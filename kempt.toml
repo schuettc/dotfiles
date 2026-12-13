@@ -184,9 +184,10 @@ needs = ["terminal"]
   # the machine's own (other layers merge their keys into it too). A workspace
   # links config/cast/config.workspace.toml to the same path, from
   # workspace-linux.
+  # session_themes was off in cast's settings.toml, which won; it is kept here now.
   [[packages.session-themes.toml-merge]]
   file = "~/.config/cast/config.toml"
-  merge = { session_themes = true, open_in = "terminal", sidebar = false, model_providers = { pi = ["claude-bridge"] } }
+  merge = { session_themes = false, open_in = "terminal" }
   only = { os = "darwin" }
 
 # ---------------------------------------------------------------------------
