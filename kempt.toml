@@ -355,6 +355,11 @@ needs = ["pi"]
   arrays = "replace"
   merge = { defaultModel = "claude-opus-5-5", enabledModels = [ "claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5", "openai-codex/gpt-6.3-astra" ], packages = [ "npm:pi-provider-guard@0.1.0", "npm:pi-typesafe-ai@0.2.0", "npm:pi-hail@0.8.0", "npm:pi-casebook" ], skills = [] }
 
+  # Use the Codex catalog maximum instead of pi's 272K default.
+  [[packages.pi-personal.json-merge]]
+  file = "~/.pi/agent/models.json"
+  merge = { providers = { "openai-codex" = { modelOverrides = { "gpt-6.2-astra" = { contextWindow = 872000 }, "gpt-6.3-astra" = { contextWindow = 872000 } } } } }
+
   # The permission policy on top of the starter's: yolo mode on (tool calls run
   # without asking; the starter's denies still hold), pi-hail as the prompt
   # answerer for phone approvals, and the allow entries the starter leaves
