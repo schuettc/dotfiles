@@ -349,11 +349,13 @@ needs = ["pi"]
   ]
 
   # defaultModel and enabledModels: your pi model and short list. The short
-  # list is the models pi starts with and cycles through.
+  # list is the models pi starts with and cycles through. skills ignores
+  # ~/.agents/skills: Codex's import sync copies ~/.claude/skills there, and
+  # pi would load each skill a second time beside ~/.pi/agent/skills.
   [[packages.pi-personal.json-merge]]
   file = "~/.pi/agent/settings.json"
   arrays = "replace"
-  merge = { defaultModel = "claude-opus-5-5", enabledModels = [ "claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5", "openai-codex/gpt-6.3-astra" ], packages = [ "npm:pi-provider-guard@0.1.0", "npm:pi-typesafe-ai@0.2.0", "npm:pi-hail@0.8.0", "npm:pi-casebook" ], skills = [] }
+  merge = { defaultModel = "claude-opus-5-5", enabledModels = [ "claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5", "openai-codex/gpt-6.3-astra" ], packages = [ "npm:pi-provider-guard@0.1.0", "npm:pi-typesafe-ai@0.2.0", "npm:pi-hail@0.8.0", "npm:pi-casebook" ], skills = [ "!~/.agents/skills/**" ] }
 
   # Use the Codex catalog maximum instead of pi's 272K default.
   [[packages.pi-personal.json-merge]]
