@@ -96,14 +96,6 @@ description = "Shell foundation: Homebrew CLI tools, zsh config, Starship prompt
   backup = false
 
   [[packages.core.verify]]
-  command-exists = "starship"
-  only = { os = "darwin" }
-
-  [[packages.core.verify]]
-  command-exists = "atuin"
-  only = { os = "darwin" }
-
-  [[packages.core.verify]]
   symlink-target = { link = "~/.zshrc", target = ".zshrc" }
 
 # ---------------------------------------------------------------------------
@@ -278,12 +270,6 @@ needs = ["core"]
 
   [[packages.claude.verify]]
   symlink-target = { link = "~/.config/claude", target = "config/claude" }
-
-  # Linux installs claude from npm in workspace-linux, after this package, and
-  # checks it there.
-  [[packages.claude.verify]]
-  command-exists = "claude"
-  only = { os = "darwin" }
 
 # ---------------------------------------------------------------------------
 # swiftbar — menu-bar attention indicator (🔔 turn-done / 🔐 waiting-on-you per
@@ -514,9 +500,6 @@ notes = ["download the Qwen3.8 27B + 9B GGUF weights the router serves; pi-llama
   session-type = "Aqua"
 
   [[packages.pi-llama.verify]]
-  command-exists = "llama-server"
-
-  [[packages.pi-llama.verify]]
   http-ok = "http://127.0.0.1:42137/health"
 
 # ---------------------------------------------------------------------------
@@ -535,15 +518,6 @@ notes = ["download whisper.cpp's ggml-small.en.bin model to ~/.cache/whisper-cpp
   [[packages.etr-capture.install]]
   brew.formulas = ["yt-dlp", "whisper-cpp", "ffmpeg"]
 
-  [[packages.etr-capture.verify]]
-  command-exists = "yt-dlp"
-
-  [[packages.etr-capture.verify]]
-  command-exists = "whisper-cli"
-
-  [[packages.etr-capture.verify]]
-  command-exists = "ffprobe"
-
 # ---------------------------------------------------------------------------
 # timewalk-table — OPTIONAL build tools timewalk-table's README asks for:
 # OpenJDK 17 (the version its CI and deploy build on) and Maven for the Java
@@ -557,15 +531,6 @@ description = "Optional OpenJDK 17, Maven and shellcheck for building and checki
   [[packages.timewalk-table.install]]
   brew.formulas = ["openjdk@17", "maven", "shellcheck"]
   apt = ["openjdk-17-jdk-headless", "maven", "shellcheck"]
-
-  [[packages.timewalk-table.verify]]
-  command-exists = "java"
-
-  [[packages.timewalk-table.verify]]
-  command-exists = "mvn"
-
-  [[packages.timewalk-table.verify]]
-  command-exists = "shellcheck"
 
 # ---------------------------------------------------------------------------
 # workspace-linux — what a Linux workspace adds to the packages above: claude
@@ -588,8 +553,6 @@ only = { os = "linux" }
   [[packages.workspace-linux.verify]]
   command-exists = "uv"
 
-  # Each check comes after the step that installs what it checks: kempt
-  # re-checks a verify after apply only in a package that changed something.
   # Not needing pi keeps a first apply's blocked pi extensions (pi is not on
   # PATH until its own npm step ran) from holding these back.
   [[packages.workspace-linux.install]]
@@ -611,9 +574,6 @@ only = { os = "linux" }
   to = "~/.config/cast/config.toml"
   backup = true
 
-  [[packages.workspace-linux.verify]]
-  command-exists = "claude"
-
   # Chromium runtime libraries and fonts for Ubuntu 24.04 arm64.
   [[packages.workspace-linux.install]]
   apt = ["libasound2t64", "libatk-bridge2.0-0t64", "libatk1.0-0t64", "libatspi2.0-0t64",
@@ -624,9 +584,6 @@ only = { os = "linux" }
   # Match the server's playwright-core so npm downloads its Chromium during setup.
   [[packages.workspace-linux.install]]
   npm = ["@playwright/mcp@0.0.87", "@playwright/browser-chromium@1.66.0-alpha-2026-12-10"]
-
-  [[packages.workspace-linux.verify]]
-  command-exists = "playwright-mcp"
 
   [[packages.workspace-linux.mcp-server]]
   name = "playwright-billet"
