@@ -173,25 +173,15 @@ class LayerContract(unittest.TestCase):
     def test_claude_installs_its_cli(self):
         pkg = packages(LAYER)["claude"]
         self.assertIn("claude-code", [c for i in pkg.get("install", []) for c in i.get("brew", {}).get("casks", [])])
-        self.assertIn({"command-exists": "claude", "only": {"os": "darwin"}}, pkg["verify"])
 
-    def test_linux_checks_each_npm_cli_after_installing_it(self):
-        # kempt re-checks a verify after apply only in a package that changed
-        # something, and runs steps in written order. So on Linux, where claude
-        # comes from npm, it is checked in workspace-linux after its npm step,
-        # and the shared claude package checks only on a Mac.
+    def test_linux_installs_its_npm_clis(self):
+        # On Linux claude comes from npm in workspace-linux. Apply confirms
+        # each install itself, so no verify re-checks it.
         pkgs = packages(LAYER)
-        for name, cli in (("claude", "claude"),):
-            self.assertIn({"command-exists": cli, "only": {"os": "darwin"}}, pkgs[name]["verify"], name)
-            self.assertNotIn({"command-exists": cli}, pkgs[name]["verify"], name)
         ws = pkgs["workspace-linux"]
         self.assertEqual(ws["only"], {"os": "linux"})
         self.assertNotIn("pi", needs_closure(["workspace-linux"], pkgs))  # a first apply's blocked pi extensions must not hold it back
-        text = (REPO / "kempt.toml").read_text()
-        block = text[text.index("\n[packages.workspace-linux]\n"):]
-        block = block[: block.index("\n[", 1)]
-        npm_at = block.index('npm = ["@anthropic-ai/claude-code"]')
-        self.assertGreater(block.index('command-exists = "claude"'), npm_at)
+        self.assertIn({"npm": ["@anthropic-ai/claude-code"]}, ws["install"])
 
         deps = [
             "libasound2t64", "libatk-bridge2.0-0t64", "libatk1.0-0t64", "libatspi2.0-0t64",
@@ -203,8 +193,6 @@ class LayerContract(unittest.TestCase):
         self.assertIn({"apt": deps}, ws["install"])
         self.assertIn({"npm": pins}, ws["install"])
         self.assertLess(ws["install"].index({"apt": deps}), ws["install"].index({"npm": pins}))
-        self.assertIn({"command-exists": "playwright-mcp"}, ws["verify"])
-        self.assertGreater(block.index('command-exists = "playwright-mcp"'), block.index(pins[1]))
 
     def test_anonymous_layer_needs_no_identity(self):
         text = (REPO / "kempt.toml").read_text()
