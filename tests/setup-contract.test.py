@@ -133,7 +133,7 @@ class LayerContract(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)))
         self.assertEqual([m.get("arrays") for m in settings], ["replace"])
         self.assertEqual(settings[0]["merge"]["skills"], ["!~/.agents/skills/**"])
-        self.assertEqual(settings[0]["merge"]["enabledModels"], ["claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5", "openai-codex/gpt-6.3-astra"])
+        self.assertEqual(settings[0]["merge"]["enabledModels"], ["claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-6", "claude-bridge/claude-sonnet-5-6", "openai-codex/gpt-6.3-astra"])
         for name, other in packages(LAYER).items():
             if name != "pi-personal":
                 self.assertFalse([i for i in other.get("install", []) if "pi" in i], name)

@@ -266,7 +266,7 @@ needs = ["core"]
   # Your Claude Code model.
   [[packages.claude.json-merge]]
   file = "~/.claude/settings.json"
-  merge = { model = "claude-opus-5-5" }
+  merge = { model = "claude-opus-5-6" }
 
   [[packages.claude.verify]]
   symlink-target = { link = "~/.config/claude", target = "config/claude" }
@@ -341,7 +341,7 @@ needs = ["pi"]
   [[packages.pi-personal.json-merge]]
   file = "~/.pi/agent/settings.json"
   arrays = "replace"
-  merge = { defaultModel = "claude-opus-5-5", enabledModels = [ "claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-5", "openai-codex/gpt-6.3-astra" ], packages = [ "npm:pi-provider-guard@0.1.0", "npm:pi-typesafe-ai@0.2.0", "npm:pi-hail@0.8.0", "npm:pi-casebook" ], skills = [ "!~/.agents/skills/**" ] }
+  merge = { defaultModel = "claude-opus-5-6", enabledModels = [ "claude-bridge/claude-fable-5-2", "claude-bridge/claude-opus-5-6", "claude-bridge/claude-sonnet-5-6", "openai-codex/gpt-6.3-astra" ], packages = [ "npm:pi-provider-guard@0.1.0", "npm:pi-typesafe-ai@0.2.0", "npm:pi-hail@0.8.0", "npm:pi-casebook" ], skills = [ "!~/.agents/skills/**" ] }
 
   # Use the Codex catalog maximum instead of pi's 272K default.
   [[packages.pi-personal.json-merge]]
