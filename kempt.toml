@@ -26,7 +26,7 @@
 # developer profile; adopt it only on a box with local GGUF weights.
 
 [kempt]
-spec = 4
+spec = 7
 layer = "user"
 on = "https://github.com/subaud-tools/starter"
 
@@ -247,6 +247,8 @@ needs = ["core"]
   file = "~/.claude/settings.json"
   merge = { statusLine = { type = "command", command = "~/.config/claude/statusline.sh" } }
 
+  # A setting, not a permission: its * comes first, and Claude Code warns about
+  # a command permission written that way.
   [[packages.claude.json-merge]]
   file = "~/.claude/settings.json"
   merge = { permissions = { allow = ["Bash(*/.claude/sessions/*)"] } }
@@ -357,14 +359,44 @@ needs = ["pi"]
   file = "~/.pi/agent/models.json"
   merge = { providers = { "openai-codex" = { modelOverrides = { "gpt-6.2-astra" = { contextWindow = 872000 }, "gpt-6.3-astra" = { contextWindow = 872000 } } } } }
 
-  # The permission policy on top of the starter's: yolo mode on (tool calls run
-  # without asking; the starter's denies still hold), pi-hail as the prompt
-  # answerer for phone approvals, and the allow entries the starter leaves
-  # out, which record surfaces that never need a prompt if yolo is turned off.
+  # pi's own permission settings on top of the starter's: yolo mode on (tool
+  # calls run without asking; never rules still hold), pi-hail as the prompt
+  # answerer for phone approvals, and the pi_codex_usage tool.
   [[packages.pi-personal.json-merge]]
   file = "~/.pi/agent/extensions/pi-permission-system/config.json"
   arrays = "replace"
-  merge = { "permission" = { "bash" = { "git push *" = "allow", "gh api *" = "allow", "gh auth *" = "allow", "gh pr *" = "allow", "gh repo *" = "allow", "aws sso login *" = "allow", "aws s3 ls *" = "allow" }, "pi_codex_usage" = "allow" }, "yoloMode" = true, "promptAnswerers" = [ "pi-hail" ] }
+  merge = { "permission" = { "pi_codex_usage" = "allow" }, "yoloMode" = true, "promptAnswerers" = [ "pi-hail" ] }
+
+  # Commands the starter leaves out, which never need a prompt in pi if yolo is
+  # turned off. pi only: Claude Code still asks, but for the few of them the
+  # starter allows, such as gh pr view.
+  [[packages.pi-personal.permission]]
+  allow = { command = "git push" }
+  agents = ["pi"]
+
+  [[packages.pi-personal.permission]]
+  allow = { command = "gh api" }
+  agents = ["pi"]
+
+  [[packages.pi-personal.permission]]
+  allow = { command = "gh auth" }
+  agents = ["pi"]
+
+  [[packages.pi-personal.permission]]
+  allow = { command = "gh pr" }
+  agents = ["pi"]
+
+  [[packages.pi-personal.permission]]
+  allow = { command = "gh repo" }
+  agents = ["pi"]
+
+  [[packages.pi-personal.permission]]
+  allow = { command = "aws sso login" }
+  agents = ["pi"]
+
+  [[packages.pi-personal.permission]]
+  allow = { command = "aws s3 ls" }
+  agents = ["pi"]
 
   # pi-mcp-adapter stores MCP OAuth tokens as AES-256-GCM files under
   # ~/.pi/agent/mcp-oauth-encrypted/ instead of the macOS Keychain, so pi never
