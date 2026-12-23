@@ -26,7 +26,7 @@
 # developer profile; adopt it only on a box with local GGUF weights.
 
 [kempt]
-spec = 2
+spec = 4
 layer = "user"
 on = "https://github.com/subaud-tools/starter"
 
@@ -251,17 +251,26 @@ needs = ["core"]
   file = "~/.claude/settings.json"
   merge = { permissions = { allow = ["Bash(*/.claude/sessions/*)"] } }
 
-  [[packages.claude.json-merge]]
-  file = "~/.claude/settings.json"
-  merge = { hooks = { Notification = [ { hooks = [ { type = "command", command = "~/.config/claude/claude-notify.sh" } ] } ] } }
+  # Claude Code only: in pi, its own extensions ring the bell and stamp the session.
+  [[packages.claude.hook]]
+  on = "Notification"
+  command = "~/.config/claude/claude-notify.sh"
+  agents = ["claude-code"]
 
-  [[packages.claude.json-merge]]
-  file = "~/.claude/settings.json"
-  merge = { hooks = { Stop = [ { hooks = [ { type = "command", command = "~/.config/claude/claude-notify.sh" } ] }, { hooks = [ { type = "command", command = "~/.config/claude/claude-teammate-idle.sh" } ] } ] } }
+  [[packages.claude.hook]]
+  on = "Stop"
+  command = "~/.config/claude/claude-notify.sh"
+  agents = ["claude-code"]
 
-  [[packages.claude.json-merge]]
-  file = "~/.claude/settings.json"
-  merge = { hooks = { SessionStart = [ { hooks = [ { type = "command", command = "~/.local/bin/harness-session-stamp" } ] } ] } }
+  [[packages.claude.hook]]
+  on = "Stop"
+  command = "~/.config/claude/claude-teammate-idle.sh"
+  agents = ["claude-code"]
+
+  [[packages.claude.hook]]
+  on = "SessionStart"
+  command = "~/.local/bin/harness-session-stamp"
+  agents = ["claude-code"]
 
   # Your Claude Code model.
   [[packages.claude.json-merge]]
