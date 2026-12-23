@@ -78,8 +78,8 @@ def exclusive(doc):
 
 
 class LayerContract(unittest.TestCase):
-    def test_is_a_user_layer_on_spec_4(self):
-        self.assertEqual(LAYER["kempt"]["spec"], 4)
+    def test_is_a_user_layer_on_spec_7(self):
+        self.assertEqual(LAYER["kempt"]["spec"], 7)
         self.assertEqual(LAYER["kempt"].get("layer"), "user")
 
     def test_no_layer_package_shadows_a_starter_one_it_needs(self):
