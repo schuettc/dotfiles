@@ -1,6 +1,6 @@
 ---
 name: building-a-tools-family-tool
-description: Use when creating a new .tools family tool (kempt, muster, galley, hail, tackle's scratch/cast/creel/casebook, or a new one) or changing any family repo's build, CI, lint, git hooks, justfile, release workflow, installer or layout; when a family CI gate or lint finding disagrees with local; or when a shared gate/action needs a change.
+description: Use when creating a new .tools family tool (kempt, muster, galley, hail, tackle's scratch/cast/creel/casebook, or a new one) or changing any family repo's build, CI, lint, git hooks, justfile, release workflow, installer or layout; when a family CI gate or lint finding disagrees with local; when a Go test package times out or go-ci warns that one is near its timeout; or when a shared gate/action needs a change.
 ---
 
 # Building a .tools family tool
@@ -65,4 +65,7 @@ Change it in the shared place, never in one repo: tools-actions (test, bump `VER
 - **golangci-lint given import paths** loads nothing and says "0 issues"; the gate passes relative dirs and fails on any `level=error`. A green lint you did not see find anything is not proof.
 - **galley's layout** (`.git` is a bare repo, branches are worktrees under `.worktrees/`) breaks Go VCS stamping; the gate sets `-buildvcs=false`.
 - **Renaming CI jobs** orphans branch-protection required checks (muster `main` requires `gate (ubuntu-26.04)`, `gate (macos-26)`, `extra`, `dynamo`, `version-guard`): update them in the same change.
+- **`panic: test timed out after 10m0s` naming a test that ran 0s** means the package ran past go test's 600s, not that test: read the package's total time before debugging the test.
+- **A package past 480s** (go-ci's warning, 80% of the timeout): split it with `go-test-groups.txt` or speed up its slowest tests in the same pull request. Never raise `-timeout`; it moves the limit, not the trend.
+- **A test that uses `t.Setenv` or changes package variables can't use `t.Parallel()`**: put it in a file named by its area, so a test group can take the file whole.
 - **Never `cp` a dev build over an installed binary in place** (e.g. `~/.local/bin/<tool>`): macOS kills it on every launch (SIGKILL, exit 137, no output). `rm` the target, copy the new file to a fresh inode, then `codesign --sign - --force <path>`.
