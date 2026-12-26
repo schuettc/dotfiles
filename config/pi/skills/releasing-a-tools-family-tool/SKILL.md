@@ -11,6 +11,10 @@ The user's standing rules: PRs are approved in advance, so **merge once CI is gr
 
 Find the change: the merged PR or commit (`gh pr view N --json state,mergeCommit`), and whether the newest release already contains it (`gh api repos/subaud-tools/<repo>/compare/<newest tag>...<branch> --jq .ahead_by`, and for tackle only commits under that tool's directory count). If the tool already has it and `/dl/<tool>/latest` serves it, there is nothing to release: say so, and just check the machine (below).
 
+## Which number
+
+A tool at 1.0 or later: does this break a command, a file or saved work from 1.0? Then it is a major, such as 2.0.0. The user promised that all three keep working through every 1.x version. Otherwise it is a minor when the user can see the change, and a patch when they can't.
+
 ## Which model
 
 | Tools | Model | A release is |
