@@ -5,7 +5,7 @@ description: Use when shipping, releasing, tagging or cutting a release candidat
 
 # Releasing a .tools family tool
 
-The user's standing rules: PRs are approved in advance, so **merge once CI is green**; **anything merged that changes a shipped binary is released**, then **`kempt update`** puts it on the machine. Every release goes through tools-actions (`release-version` + `go-release`): signed and notarized on macOS, checksums, GitHub release, `<site>/dl/<tool>/<version>/`, and `latest` moves only for a non-prerelease.
+The user's standing rules: PRs are approved in advance, so **merge once CI is green**; **anything merged that changes a shipped binary is released**, then **`kempt upgrade -yes <tool>`** puts that one tool on the machine. Every release goes through tools-actions (`release-version` + `go-release`): signed and notarized on macOS, checksums, GitHub release, `<site>/dl/<tool>/<version>/`, and `latest` moves only for a non-prerelease.
 
 ## First: is there anything to ship?
 
@@ -33,7 +33,7 @@ VERSION tools: `gh workflow run release.yml -R subaud-tools/<tool> --ref <releas
 2. The release run finished green: `gh run list -R subaud-tools/<tool> -w release -b main -L1`.
 3. `gh release view <tag>`: not a prerelease, assets present.
 4. `curl -fsS https://<site>/dl/<tool>/latest` equals the new version.
-5. `kempt update -yes` (an agent has no terminal, and from kempt 0.151.0 an update with a followed layer's new version waiting applies nothing without `-yes`; it rolls every family `download` tool to `latest`; the per-tool `<tool> update` is not the machine path). Check `<tool> version`.
+5. `kempt upgrade -yes <tool>` with the released tool's name: it takes that tool alone. Never `kempt update -yes` here: from kempt 0.175.0 it also updates the user's Homebrew programs and restarts the tools' pages, so it is run only when the user asks to update. The per-tool `<tool> update` is not the machine path. Check `<tool> version`.
 6. On a billet workspace, `billet update-tools`: billet's shared diazo and muster follow a release only then or at boot. Check `/srv/billet/bin/<tool> --version` is the new version and its serve restarted after the run.
 7. muster only: the running daemon keeps the old binary until restarted. Restart it when the release changes daemon behaviour; see muster's `CHANGELOG.md` and muster#162 (`pgrep -fl 'muster serve'` shows which process actually owns it).
 
