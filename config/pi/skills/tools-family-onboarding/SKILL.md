@@ -81,29 +81,29 @@ Add the tool to `tools-ops/templates/family/tools.tsv` and run
 `tools-ops/templates/family/check.sh`: the site, `/dl` and signing rows are
 this runbook's result; the rest is `building-a-tools-family-tool`.
 
-## C. Set the project's standing orders (muster)
-At project setup, author ONE standing order per project so **every session that
+## C. Set the project's notice (muster)
+At project setup, author ONE notice per project so **every session that
 starts later is greeted with the project's invariants** — the failure modes that
 keep getting rediscovered. This is a durable, keyed, retractable convention
-(muster `standing`, shipped 0.15.2+), not an ad-hoc broadcast.
+(`muster notice`), not an ad-hoc broadcast.
 
 Author it once at setup (idempotent — re-run to update; a change re-greets both
 running and future sessions; the key defaults to `invariants`):
 ```sh
-muster standing set <project> --key invariants "shared clone: git fetch+rebase before any push; coordinate before touching a load-bearing tool (branch target + collisions); HUMAN-ONLY, guardrail-blocked: gh secret set / editing a CI workflow to add role-assumption / curl|sh; read tools-ops/docs/superpowers/specs/2026-08-30-family-tools-standard.md + the tools-family-onboarding skill"
+muster notice set <project> --key invariants "shared clone: git fetch+rebase before any push; coordinate before touching a load-bearing tool (branch target + collisions); HUMAN-ONLY, guardrail-blocked: gh secret set / editing a CI workflow to add role-assumption / curl|sh; read tools-ops/docs/superpowers/specs/2026-08-30-family-tools-standard.md + the tools-family-onboarding skill"
 ```
-Audit / verify (the machine-readable seam — confirm a project's orders are
+Audit / verify (the machine-readable seam — confirm a project's notices are
 present + current):
 ```sh
-muster standing <project> --json
+muster notice <project> --json
 ```
-Retract a stale order (stops greeting new sessions; running sessions that already
+Remove a stale notice (stops greeting new sessions; running sessions that already
 read it are unaffected):
 ```sh
-muster standing retract <project> [--key <k>]
+muster notice remove <project> [--key <k>]
 ```
 Surfaces: the CLI verbs above work now for anyone with the updated binary. The
-MCP tools `standing_set` / `standing_retract` / `standing_list` are the skill's
-programmatic surface, available to a session once it's on the 0.15.2+ `muster
+MCP tools `notice_set` / `notice_remove` / `notice_list` are the skill's
+programmatic surface, available to a session once it's on the 0.55.0+ `muster
 mcp` server (long-running MCP processes need a respawn to see new tools). Prefer
 the MCP tools when driving this from a session; the CLI is the fallback.

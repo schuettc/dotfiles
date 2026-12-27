@@ -4,10 +4,10 @@
 #
 # The tmux session name IS the identity: #S = the work = (with muster) the
 # bus alias. The tmux half lives here: validate, refuse collisions, rename.
-# With muster present, `muster become <name>` additionally claims the alias
+# With muster present, `muster rename <name>` additionally claims the alias
 # on the bus (mail follows via lineage) and types /rename into the
 # registered Claude pane — muster owns injection; this script never
-# send-keys. A muster whose CLI predates `become` fails the probe and the
+# send-keys. A muster whose CLI predates `rename` fails the probe and the
 # rename stays tmux-only (Claude's internal name catches up on the
 # operator's next /rename).
 #
@@ -111,13 +111,13 @@ done
 
 # Guard the success report on rename-session's own exit status — a lost
 # race (name taken between the scan above and this call) must not display
-# "renamed" or hand the stale name to muster become.
+# "renamed" or hand the stale name to muster rename.
 if tmux rename-session -t "$TMUX_PANE" "$new"; then
-  if command -v muster >/dev/null 2>&1 && muster become --help >/dev/null 2>&1; then
-    if out=$(muster become "$new" 2>&1); then
+  if command -v muster >/dev/null 2>&1 && muster rename --help >/dev/null 2>&1; then
+    if out=$(muster rename "$new" 2>&1); then
       tmux display-message "renamed → $new · muster: ${out//$'\n'/ · }"
     else
-      tmux display-message "renamed → $new · muster become FAILED: ${out//$'\n'/ · }"
+      tmux display-message "renamed → $new · muster rename FAILED: ${out//$'\n'/ · }"
     fi
   else
     tmux display-message "renamed → $new (tmux only)"
