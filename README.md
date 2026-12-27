@@ -198,7 +198,7 @@ selection (the install-wizard skill walks through each package).
 - **In an agent session:** the agent calls `register_agent` once, then
   `send_message` / `task_create` / `task_claim` / `get_inbox` / … to coordinate
   with peers. A tmux "wake" knocks the recipient's pane so idle agents notice.
-- **From any shell:** `muster agents`, `muster inbox <alias>`, `muster tasks <alias>`,
+- **From any shell:** `muster sessions`, `muster inbox <alias>`, `muster tasks <alias>`,
   `muster send <alias> "…" --from me` to observe and drive the bus.
 - **From tmux:** `prefix @` copies the session's bus alias to the clipboard;
   `prefix m` nudges the session's agent to drain its inbox now (idle agents
@@ -235,13 +235,13 @@ prefix to whatever comes back. A typed name that already contains a `/`
 is taken verbatim — the escape hatch for re-homing a session under
 another project. From there it validates the name (letters, digits, `-`,
 `_`, `/`), refuses names any live session holds, renames the tmux
-session, and — with muster — calls `muster become`, which claims the
+session, and — with muster — calls `muster rename`, which claims the
 alias on the bus (mail follows via lineage) and types `/rename` into the
 registered Claude pane.
 
 `/rename` inside Claude flows the other way: the statusline proves the
 name is user-set via the transcript custom-title record, then renames the
-tmux session (plus `muster become --no-inject` when available — the name
+tmux session (plus `muster rename --no-inject` when available — the name
 already came from `/rename`). Note the asymmetry: that path takes the
 name literally and does **not** re-attach a project prefix, so
 `/rename foo` on `dotfiles/nfl-4` leaves a bare `foo`. Use `prefix T`.

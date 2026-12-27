@@ -68,7 +68,7 @@ fi
 # proves the name is USER-SET. Rules:
 #   • user-set + valid charset ([A-Za-z0-9_/-]) + differs from #S and from
 #     the promoted marker + no live session anywhere holds it → RENAME the
-#     tmux session, then `muster become --no-inject` when available (the
+#     tmux session, then `muster rename --no-inject` when available (the
 #     name already came from /rename — injecting it back would loop).
 #   • everything else → @claude_task subtitle only: whatever Claude calls
 #     the conversation, for the title's middle segment (the title template
@@ -137,9 +137,9 @@ if [[ -n "$SESSION_NAME" && -n "${TMUX_PANE:-}" ]]; then
             # its own tick — change the two together).
             tmux set-option -u -t "$TMUX_PANE" @claude_task 2>/dev/null
             if command -v muster >/dev/null 2>&1; then
-              # A pre-become muster fails the probe; the rename above already
+              # A pre-rename muster fails the probe; the rename above already
               # landed — tmux-only is the accepted degradation.
-              if muster become --help >/dev/null 2>&1; then
+              if muster rename --help >/dev/null 2>&1; then
                 # Capture instead of discarding: a failed claim used to be
                 # swallowed entirely (both streams to /dev/null, exit status
                 # ignored), leaving #S and the bus alias silently diverged
@@ -149,13 +149,13 @@ if [[ -n "$SESSION_NAME" && -n "${TMUX_PANE:-}" ]]; then
                 # as bin/tmux-session-rename.sh's identical situation.
                 # stdout here IS the rendered status line, so the failure
                 # goes to display-message (→ tmux), never echo/printf.
-                if ! out=$(muster become --no-inject "$SESSION_NAME" 2>&1); then
+                if ! out=$(muster rename --no-inject "$SESSION_NAME" 2>&1); then
                   tmux display-message -t "$TMUX_PANE" \
-                    "renamed → $SESSION_NAME · muster become FAILED: ${out//$'\n'/ · }" 2>/dev/null
+                    "renamed → $SESSION_NAME · muster rename FAILED: ${out//$'\n'/ · }" 2>/dev/null
                 fi
               fi
             fi
-            # Stamped even when become failed above: this block only runs
+            # Stamped even when rename failed above: this block only runs
             # once per rename, gated by @claude_task_promoted below — an
             # unset marker would re-enter on every future tick and repeat
             # the display-message on every status-line render. The marker

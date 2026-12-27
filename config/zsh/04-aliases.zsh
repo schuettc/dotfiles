@@ -48,7 +48,7 @@ export AWS_PAGER=""
 # So the seed is not merely redundant, it is harmful: it made THIS repo guess
 # a bus alias from the tmux session name, a plain upsert with no liveness
 # check. Name a tmux session the same as a live claimed alias — likelier now
-# that `muster become` gives sessions meaningful ones — and the next fresh
+# that `muster rename` gives sessions meaningful ones — and the next fresh
 # claude in it silently adopted that conversation's row, inbox and all.
 # Assigning bus identity is muster's job; it can compare harness UUIDs
 # atomically inside one transaction, which a shell round-trip cannot.

@@ -138,23 +138,23 @@ tmux -S "$SOCKDIR/main" new-session -d -s dotfiles/local-taken -x 80 -y 24
 ok "name held on same server refused" "dotfiles/nfl-4" "$(name)"
 export PATH="$PATH_SAVE"
 
-# ── muster PRESENT: become delegation AFTER the tmux rename ─────────
-print '── delegation (fake muster with become) ──'
+# ── muster PRESENT: rename delegation AFTER the tmux rename ─────────
+print '── delegation (fake muster with rename) ──'
 mkdir -p "$WORK/bin"
 cat > "$WORK/bin/muster" <<'EOF'
 #!/bin/sh
 echo "$@" >> "${MUSTER_ARGS_LOG:?}"
-[ "$1" = "become" ] || exit 1
+[ "$1" = "rename" ] || exit 1
 exit 0
 EOF
 chmod +x "$WORK/bin/muster"
 export PATH="$WORK/bin:$NOMUSTER_PATH" MUSTER_ARGS_LOG="$WORK/args.log"
 "$REPO/bin/tmux-session-rename.sh" "$PANE" "dotfiles/nfl-5"
 ok "tmux renamed first"       "dotfiles/nfl-5" "$(name)"
-ok "delegates to become"      "become dotfiles/nfl-5" "$(tail -1 "$MUSTER_ARGS_LOG")"
+ok "delegates to rename"      "rename dotfiles/nfl-5" "$(tail -1 "$MUSTER_ARGS_LOG")"
 
-# ── muster present but PRE-become (probe fails): tmux-only ──────────
-print '── degradation (muster without become) ──'
+# ── muster present but PRE-rename (probe fails): tmux-only ──────────
+print '── degradation (muster without rename) ──'
 cat > "$WORK/bin/muster" <<'EOF'
 #!/bin/sh
 echo "$@" >> "${MUSTER_ARGS_LOG:?}"
@@ -164,9 +164,9 @@ chmod +x "$WORK/bin/muster"
 : > "$MUSTER_ARGS_LOG"
 "$REPO/bin/tmux-session-rename.sh" "$PANE" "dotfiles/nfl-6"
 ok "still renames tmux"          "dotfiles/nfl-6" "$(name)"
-ok "only the probe hit muster"   "become --help" "$(cat "$MUSTER_ARGS_LOG")"
+ok "only the probe hit muster"   "rename --help" "$(cat "$MUSTER_ARGS_LOG")"
 
-# ── rename-session failure must not report success or call become ───
+# ── rename-session failure must not report success or call rename ───
 # The collision scan can't reach this path directly: a pre-created
 # same-name session is caught by the scan above, before rename-session
 # ever runs (see "same-server collision"). Force the underlying failure
@@ -189,7 +189,7 @@ BEFORE="$(name)"
 export PATH="$WORK/bin2:$WORK/bin:$NOMUSTER_PATH"
 "$REPO/bin/tmux-session-rename.sh" "$PANE" "rename-boom"
 ok "name unchanged on failed rename" "$BEFORE" "$(name)"
-ok "become skipped on failed rename" "" "$(cat "$MUSTER_ARGS_LOG" 2>/dev/null)"
+ok "rename skipped on failed rename" "" "$(cat "$MUSTER_ARGS_LOG" 2>/dev/null)"
 export PATH="$PATH_SAVE"
 
 print
