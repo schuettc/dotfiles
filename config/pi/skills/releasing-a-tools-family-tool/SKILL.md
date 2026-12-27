@@ -13,7 +13,7 @@ Find the change: the merged PR or commit (`gh pr view N --json state,mergeCommit
 
 ## Which number
 
-A tool at 1.0 or later: does this break a command, a file or saved work from 1.0? Then it is a major, such as 2.0.0. The user promised that all three keep working through every 1.x version. Otherwise it is a minor when the user can see the change, and a patch when they can't.
+A release is a minor when the user can see the change, and a patch when they can't. A new major, such as 2.0.0, is the user's call.
 
 ## Which model
 
