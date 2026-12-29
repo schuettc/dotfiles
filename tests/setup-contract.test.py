@@ -153,8 +153,10 @@ class LayerContract(unittest.TestCase):
         tracked = subprocess.run(["git", "ls-files", "config/pi/skills"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
         self.assertEqual(sorted({p.split("/")[3] for p in tracked}), FAMILY_SKILLS)
 
-    def test_workspaces(self):
-        self.assertEqual(LAYER["workspaces"], {"timewalk": ["timewalk-workspace"], "luminarymeridian": ["lm"]})
+    def test_no_layer_for_one_workspace(self):
+        # Every device takes this file, so a client's layer named here would reach them all.
+        self.assertNotIn("workspaces", LAYER)
+        self.assertEqual(LAYER["layers"], {"personal": "schuettc/dotfiles-private"})
 
     def test_playwright_is_an_entry(self):
         pkgs = packages(LAYER)

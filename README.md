@@ -12,8 +12,8 @@ This repo is a **user layer** on the
 yazi, every subaud suite tool with its release setup, the shared rules and
 process skills, and the adoptable `pi` and `neovim` packages. This layer adds
 only what is its own (see [`kempt.toml`](kempt.toml)); what the starter
-carries is changed there, never copied here. Its `[workspaces]` table, in
-[`kempt.toml`](kempt.toml), names the layers each workspace uses (timewalk's and LM's).
+carries is changed there, never copied here. It holds only what every device
+has: a layer for one workspace is listed on the devices that have it.
 
 **1. Set up the machine from the starter, then add this layer:**
 ```bash

@@ -30,19 +30,13 @@ spec = 7
 layer = "user"
 on = "https://github.com/subaud-tools/starter"
 
-# Which workspaces use a layer: a layer named in no list is in every workspace.
-# Names are billet's and cast's (join.json first). timewalk-workspace is that
-# workspace's own .kempt project layer.
-[workspaces]
-timewalk = ["timewalk-workspace"]
-luminarymeridian = ["lm"]
-
 # The other layers this one brings: kempt adds each one a machine lacks (by
 # its GitHub repo, over https), keeps one already there as it is, and
 # removes one taken off this list. billet gets them through this table.
+# Only what every device has. A layer for one workspace, such as a client's,
+# is listed in the layer of the device that has that workspace.
 [layers]
 personal = "schuettc/dotfiles-private"
-lm = "luminary-meridian/dotfiles"
 
 # ---------------------------------------------------------------------------
 # core — shell foundation: brew CLI tools, zsh, starship, atuin
