@@ -29,7 +29,15 @@ The next version comes from the newest release tag and any open PR that already 
 
 ## Trial versions (release candidates)
 
-VERSION tools: `gh workflow run release.yml -R subaud-tools/<tool> --ref <release ref> -f next=X.Y.Z` with no tag, where X.Y.Z is the version the trial leads to, newer than `VERSION`: cuts `vX.Y.Z-rc.<run>` as a prerelease; `/dl/<tool>/<rc>/` exists, `latest` does not move. `VERSION` stays as it is: raising it is the release. A tool whose `release.yml` has no `next` input gets it first, as diazo's has. tackle: push a tag `<tool>/vX.Y.Z-rc.N` (precedent `scratch/v0.5.5-rc.1`); a version with `-` is a prerelease. The `release` environment **only accepts release refs** (the user, 2026-09-29): `main` (kempt, hail), `dev` or `main` (galley, muster), `*/v*` tags (tackle). So a trial version is made after the merge, never from a PR branch. Try one without touching `latest`: `<TOOL>_VERSION=<rc> curl -fsSL https://<site>/install.sh | sh` (the user runs the `curl | sh`).
+VERSION tools: `gh workflow run release.yml -R subaud-tools/<tool> --ref <release ref> -f next=X.Y.Z` with no tag, where X.Y.Z is the version the trial leads to, newer than `VERSION`: cuts `vX.Y.Z-rc.<run>` as a prerelease; `/dl/<tool>/<rc>/` exists, `latest` does not move. `VERSION` stays as it is: raising it is the release. A tool whose `release.yml` has no `next` input gets it first, as diazo's has. tackle: push a tag `<tool>/vX.Y.Z-rc.N` (precedent `scratch/v0.5.5-rc.1`); a version with `-` is a prerelease. The `release` environment **only accepts release refs** (the user, 2026-09-29): `main` (kempt, hail), `dev` or `main` (galley, muster), `*/v*` tags (tackle). So a trial version is made after the merge, never from a PR branch. Nothing may merge into that repo while a release of it is being published.
+
+Put it on this device with a pin, which comes off again at once (done with diazo 1.7.1-rc.554; each `edit` takes about a minute, and a save prints the command that confirms it):
+
+1. `kempt edit pin base 'packages.<tool>.download[0]' X.Y.Z-rc.N -in courtschuett-setup`, then `kempt edit save courtschuett-setup:<id> -only` and the line with `-yes` it prints.
+2. `kempt upgrade <tool>`: the plan must name only that tool and its links. "everything up to date" right after a save is the old state: run it again. Then `kempt upgrade -yes <tool>`, and `<tool> version`.
+3. `kempt edit remove courtschuett-setup 'packages.pins'` (only when nothing else is pinned there; otherwise that entry alone), saved with `-only` as above, then `kempt apply -yes -packages <tool>` to put its links back.
+
+Without the pin the device keeps the trial version, and takes X.Y.Z once it is released. `install.sh` with `<TOOL>_VERSION` brings the program alone, without its skills and plugin, so don't use it for a trial.
 
 ## After merging: confirm, do not assume
 
