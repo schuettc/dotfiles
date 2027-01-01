@@ -1,11 +1,11 @@
 ---
 name: releasing-a-tools-family-tool
-description: Use when shipping, releasing, tagging or cutting a release candidate of a .tools family tool (kempt, muster, galley, hail, tackle's scratch/cast/creel, casebook), when a merged change needs to reach the user's machine, when a release run fails or publishes nothing, or when checking signing credentials or what /dl serves.
+description: Use when shipping, releasing, tagging or making a trial version (release candidate) of a .tools family tool (kempt, muster, galley, hail, tackle's scratch/cast/creel, casebook), when a merged change needs to reach the user's machine, when a release run fails or publishes nothing, or when checking signing credentials or what /dl serves.
 ---
 
 # Releasing a .tools family tool
 
-The user's standing rules: PRs are approved in advance, so **merge once CI is green**; **anything merged that changes a shipped binary is released**, then **`kempt upgrade -yes <tool>`** puts that one tool on the machine. Every release goes through tools-actions (`release-version` + `go-release`): signed and notarized on macOS, checksums, GitHub release, `<site>/dl/<tool>/<version>/`, and `latest` moves only for a non-prerelease.
+The user's standing rules: PRs are approved in advance, so **merge once CI is green**; **finished changes collect, and a tool is released when a whole piece of work is done**, then **`kempt upgrade -yes <tool>`** puts that one tool on the machine. Until then a change merges with the `no-release` label, `VERSION` unchanged, its lines under `## Unreleased` at the top of `CHANGELOG.md`. A fault that stops someone, loses something or is a security risk is released at once, as a patch. Before a release the user tries a trial version (below) on their own device; after it, the starter walk runs before others count on it. The rule is in `tools-ops/templates/family/README.md`, Versions and changelogs. Every release goes through tools-actions (`release-version` + `go-release`): signed and notarized on macOS, checksums, GitHub release, `<site>/dl/<tool>/<version>/`, and `latest` moves only for a non-prerelease.
 
 ## First: is there anything to ship?
 
@@ -19,17 +19,25 @@ A release is a minor when the user can see the change, and a patch when they can
 
 | Tools | Model | A release is |
 |---|---|---|
-| kempt, hail, casebook | **main** | a PR into `main` that raises `VERSION` and adds the `CHANGELOG.md` entry; merging it releases |
+| kempt, hail, casebook | **main** | a PR into `main` that raises `VERSION` and turns `## Unreleased` into `## X.Y.Z`; merging it releases |
 | galley, muster | **dev → main** | features merge into `dev`; then (1) a "release prep" PR into `dev` setting `VERSION` and turning `## Unreleased` into `## X.Y.Z`, (2) a PR `dev` → `main` titled `<tool> X.Y.Z`; merging (2) releases |
 | tackle (scratch, cast, creel, cull, sift, imprint) | **tags** | no `VERSION` file: a `CHANGELOG.md` entry merged to `main` first, then an annotated tag `<tool>/vX.Y.Z` on that commit, pushed **one tag per push** (GitHub drops tag events when more than 3 arrive in one push). tackle's single `CHANGELOG.md` holds one entry per tool release, headed `[<tool> X.Y.Z]` |
 
-The next version comes from the newest release tag and any open PR that already raises `VERSION` (another session's claim), not from memory or muster; that check is enough, so don't announce the version you take. A PR into a release branch that changes no shipped binary carries the `no-release` label; otherwise the version guard fails it until `VERSION` is raised to a newer plain `X.Y.Z`.
+The next version comes from the newest release tag and any open PR that already raises `VERSION` (another session's claim), not from memory or muster; that check is enough, so don't announce the version you take. A PR into a release branch that isn't the release carries the `no-release` label; otherwise the version guard fails it until `VERSION` is raised to a newer plain `X.Y.Z`.
 
 **`dev` → `main` shows conflicts (DIRTY)?** Something landed on `main` directly and never came back. Check what (`git log origin/dev..origin/main`); if `dev` already supersedes it, merge `origin/main` into a branch off `dev` keeping `dev`'s side, confirm the tree equals `dev` (`git diff --cached --quiet origin/dev`), PR that into `dev`. Then the promotion is clean and its checks (including the version guard) run.
 
-## Release candidates
+## Trial versions (release candidates)
 
-VERSION tools: `gh workflow run release.yml -R subaud-tools/<tool> --ref <release ref>` with no tag: cuts `vX.Y.Z-rc.<run>` from that ref's `VERSION` as a prerelease; `/dl/<tool>/<rc>/` exists, `latest` does not move. So set `VERSION` to the coming version first (the release-prep PR), then dispatch. tackle: push a tag `<tool>/vX.Y.Z-rc.N` (precedent `scratch/v0.5.5-rc.1`); a version with `-` is a prerelease. The `release` environment **only accepts release refs** (the user, 2026-09-29): `main` (kempt, hail), `dev` or `main` (galley, muster), `*/v*` tags (tackle). So an rc runs after merge, never from a PR branch; for main-model tools that means the rc is of what `main` already holds. Try one without touching `latest`: `<TOOL>_VERSION=<rc> curl -fsSL https://<site>/install.sh | sh` (the user runs the `curl | sh`).
+VERSION tools: `gh workflow run release.yml -R subaud-tools/<tool> --ref <release ref> -f next=X.Y.Z` with no tag, where X.Y.Z is the version the trial leads to, newer than `VERSION`: cuts `vX.Y.Z-rc.<run>` as a prerelease; `/dl/<tool>/<rc>/` exists, `latest` does not move. `VERSION` stays as it is: raising it is the release. A tool whose `release.yml` has no `next` input gets it first, as diazo's has. tackle: push a tag `<tool>/vX.Y.Z-rc.N` (precedent `scratch/v0.5.5-rc.1`); a version with `-` is a prerelease. The `release` environment **only accepts release refs** (the user, 2026-09-29): `main` (kempt, hail), `dev` or `main` (galley, muster), `*/v*` tags (tackle). So a trial version is made after the merge, never from a PR branch. Nothing may merge into that repo while a release of it is being published.
+
+Put it on this device with a pin, which comes off again at once (done with diazo 1.7.1-rc.554; each `edit` takes about a minute, and a save prints the command that confirms it):
+
+1. `kempt edit pin base 'packages.<tool>.download[0]' X.Y.Z-rc.N -in courtschuett-setup`, then `kempt edit save courtschuett-setup:<id> -only` and the line with `-yes` it prints.
+2. `kempt upgrade <tool>`: the plan must name only that tool and its links. "everything up to date" right after a save is the old state: run it again. Then `kempt upgrade -yes <tool>`, and `<tool> version`.
+3. `kempt edit remove courtschuett-setup 'packages.pins'` (only when nothing else is pinned there; otherwise that entry alone), saved with `-only` as above, then `kempt apply -yes -packages <tool>` to put its links back.
+
+Without the pin the device keeps the trial version, and takes X.Y.Z once it is released. `install.sh` with `<TOOL>_VERSION` brings the program alone, without its skills and plugin, so don't use it for a trial.
 
 ## After merging: confirm, do not assume
 
