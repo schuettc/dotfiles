@@ -42,3 +42,4 @@ export CLAUDE_CODE_NO_FLICKER=1
 ### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
 export PATH="$HOME/.rd/bin:$PATH"
 ### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
+(( $+functions[pi] )) || function pi { case "$(node -v 2>/dev/null)" in v22.19.*|v22.[2-9][0-9].*|v2[3-9].*|v[3-9][0-9].*) ;; *) local n; for n in /opt/homebrew/opt/node@24/bin/node /usr/local/opt/node@24/bin/node; do [ -x "$n" ] && { "$n" "$(whence -p pi)" "$@"; return; }; done ;; esac; command pi "$@"; }
