@@ -5,11 +5,11 @@ description: Use when shipping, releasing, tagging or making a trial version (re
 
 # Releasing a .tools family tool
 
-The user's standing rules: PRs are approved in advance, so **merge once CI is green**; **finished changes collect, and a tool is released when a whole piece of work is done**, then **`kempt upgrade -yes <tool>`** puts that one tool on the machine. Until then a change merges with the `no-release` label, `VERSION` unchanged, its lines under `## Unreleased` at the top of `CHANGELOG.md`. A fault that stops someone, loses something or is a security risk is released at once, as a patch. Before a release the user tries a trial version (below) on their own device; after it, the starter walk runs before others count on it. The rule is in `tools-ops/templates/family/README.md`, Versions and changelogs. Every release goes through tools-actions (`release-version` + `go-release`): signed and notarized on macOS, checksums, GitHub release, `<site>/dl/<tool>/<version>/`, and `latest` moves only for a non-prerelease.
+The user's standing rules: PRs are approved in advance, so **merge once CI is green**; **finished work goes to Early as a trial version (below), and ends there**; **a release to everyone happens only when the user starts one** (2027-01-01: "everything should assume that it's going in to early and then we'll do a deliberate release when we want to"). So don't ask whether to release, and don't wait for a release. A change merges with the `no-release` label, `VERSION` unchanged, its lines under `## Unreleased` at the top of `CHANGELOG.md`. A fault that stops someone, loses something or is a security risk is told to the user at once, and its fix goes to Early like any other. When the user starts a release, tell them everything that goes along: all that merged since the last one. Before any release, a trial version the user has tried must hold everything it ships. After a release, the starter walk runs before others count on it, and **`kempt upgrade -yes <tool>`** puts that one tool on the machine. The rule is in `tools-ops/templates/family/README.md`, Versions and changelogs. Every release goes through tools-actions (`release-version` + `go-release`): signed and notarized on macOS, checksums, GitHub release, `<site>/dl/<tool>/<version>/`, and `latest` moves only for a non-prerelease.
 
 ## First: is there anything to ship?
 
-Find the change: the merged PR or commit (`gh pr view N --json state,mergeCommit`), and whether the newest release already contains it (`gh api repos/subaud-tools/<repo>/compare/<newest tag>...<branch> --jq .ahead_by`, and for tackle only commits under that tool's directory count). If the tool already has it and `/dl/<tool>/latest` serves it, there is nothing to release: say so, and just check the machine (below).
+Find the change: the merged PR or commit (`gh pr view N --json state,mergeCommit`), and whether the newest release already contains it (`gh api repos/subaud-tools/<repo>/compare/<newest tag>...<branch> --jq .ahead_by`, and for tackle only commits under that tool's directory count). If it does, there is nothing to ship: say so, and just check the machine (below). For work that goes to Early, the newest tag to compare with is the newest one of all, `-rc.N` included; for a release, the newest finished one.
 
 ## Which number
 
@@ -29,17 +29,17 @@ The next version comes from the newest release tag and any open PR that already 
 
 ## Trial versions (release candidates)
 
-VERSION tools: `gh workflow run release.yml -R subaud-tools/<tool> --ref <release ref> -f next=X.Y.Z` with no tag, where X.Y.Z is the version the trial leads to, newer than `VERSION`: cuts `vX.Y.Z-rc.<run>` as a prerelease; `/dl/<tool>/<rc>/` exists, `latest` does not move. `VERSION` stays as it is: raising it is the release. A tool whose `release.yml` has no `next` input gets it first, as diazo's has. tackle: push a tag `<tool>/vX.Y.Z-rc.N` (precedent `scratch/v0.5.5-rc.1`); a version with `-` is a prerelease. The `release` environment **only accepts release refs** (the user, 2026-09-29): `main` (kempt, hail), `dev` or `main` (galley, muster), `*/v*` tags (tackle). So a trial version is made after the merge, never from a PR branch. Nothing may merge into that repo while a release of it is being published.
+VERSION tools: `gh workflow run release.yml -R subaud-tools/<tool> --ref <release ref> -f next=X.Y.Z` with no tag, where X.Y.Z is the version the trial leads to: newer than `VERSION`, and never lower than the one the newest trial version leads to (with 1.3.0-rc.277 out, `next` stays 1.3.0 until 1.3.0 is released), or `early` doesn't move and nobody gets it. It cuts `vX.Y.Z-rc.<run>` as a prerelease; `/dl/<tool>/<rc>/` exists, `latest` does not move. `VERSION` stays as it is: raising it is the release. A tool whose `release.yml` has no `next` input gets it first, as diazo's has. tackle: push a tag `<tool>/vX.Y.Z-rc.N` (precedent `scratch/v0.5.5-rc.1`); a version with `-` is a prerelease. The `release` environment **only accepts release refs** (the user, 2026-09-29): `main` (kempt, hail), `dev` or `main` (galley, muster; their trial versions come from `dev`), `*/v*` tags (tackle). So a trial version is made after the merge, never from a PR branch. Nothing may merge into that repo while a release of it is being published.
 
-Put it on this device with a pin, which comes off again at once (done with diazo 1.7.1-rc.554; each `edit` takes about a minute, and a save prints the command that confirms it):
+A trial version is done when its run is green, its GitHub release is a prerelease with its assets (tackle makes none), and the run's log says `early -> X.Y.Z-rc.N`; `latest` stays. "not moving /dl/<tool>/early" means the number was too low. hail's doesn't until its tools-actions pin is v0.37.0 or newer.
 
-1. `kempt edit pin base 'packages.<tool>.download[0]' X.Y.Z-rc.N -in courtschuett-setup`, then `kempt edit save courtschuett-setup:<id> -only` and the line with `-yes` it prints.
-2. `kempt upgrade <tool>`: the plan must name only that tool and its links. "everything up to date" right after a save is the old state: run it again. Then `kempt upgrade -yes <tool>`, and `<tool> version`.
-3. `kempt edit remove courtschuett-setup 'packages.pins'` (only when nothing else is pinned there; otherwise that entry alone), saved with `-only` as above, then `kempt apply -yes -packages <tool>` to put its links back.
+It reaches this device by itself: the user's Releases is on Early, so their next Update brings it, but for a new major version, which waits until they take it. Don't pin it. When it has to be here sooner, `kempt upgrade -yes <tool>` takes that tool alone; then `<tool> version`. It stays until a newer version is out, trial or finished.
 
-Without the pin the device keeps the trial version, and takes X.Y.Z once it is released. `install.sh` with `<TOOL>_VERSION` brings the program alone, without its skills and plugin, so don't use it for a trial.
+Never put a build of your own in `~/.local/bin`: `/dl` doesn't have its files, and an older Kempt (1.2.0 and before) stops every update on it. Run it from a file elsewhere. `install.sh` with `<TOOL>_VERSION` brings the program alone, without its skills and plugin, so don't use it for a trial.
 
-## After merging: confirm, do not assume
+## After a release: confirm, do not assume
+
+For a finished version; a trial version's checks are above.
 
 1. The PR is `MERGED` (`gh pr view N --json state`); a conflicting PR does not merge, and a "success" you saw may be another PR's run.
 2. The release run finished green: `gh run list -R subaud-tools/<tool> -w release -b main -L1`.
